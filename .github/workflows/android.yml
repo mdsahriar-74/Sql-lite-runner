@@ -34,7 +34,44 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Unit tests
-        run: sh ./gradlew testDebugUnitTest --stacktrace
+        run: |
+          set -o pipefail
+          sh ./gradlew testDebugUnitTest --stacktrace --console=plain 2>&1 | tee "$RUNNER_TEMP/unit-test.log"
+
+      - name: Report unit test failures
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import glob
+          import os
+          import pathlib
+          import xml.etree.ElementTree as ET
+
+          def escape(value):
+              return value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+          count = 0
+          for filename in glob.glob("app/build/test-results/testDebugUnitTest/*.xml"):
+              root = ET.parse(filename).getroot()
+              for case in root.iter("testcase"):
+                  for tag in ("failure", "error"):
+                      failure = case.find(tag)
+                      if failure is None:
+                          continue
+                      details = " ".join((failure.text or "").split())
+                      message = failure.get("message", "")
+                      text = f"{case.get('classname')}.{case.get('name')}: {message} {details}".strip()
+                      print(f"::error title=Unit test failure::{escape(text[:3000])}")
+                      count += 1
+
+          if count == 0:
+              log = pathlib.Path(os.environ["RUNNER_TEMP"]) / "unit-test.log"
+              if log.exists():
+                  relevant = [line.strip() for line in log.read_text(errors="replace").splitlines()
+                              if any(token in line for token in (" e: ", "error:", "What went wrong:", "FAILED", "FAILURE:"))]
+                  for line in relevant[-20:]:
+                      print(f"::error title=Gradle diagnostic::{escape(line[:3000])}")
+          PY
 
       - name: Build debug APK
         run: sh ./gradlew assembleDebug --stacktrace
