@@ -246,7 +246,7 @@ private fun ExerciseDetail(
     dark: Boolean,
 ) {
     val colors = codeColors(dark)
-    var value by rememberSaveable(exercise.id, saver = TextFieldValueSaver) {
+    var value by rememberSaveable(exercise.id, stateSaver = TextFieldValueSaver) {
         mutableStateOf(TextFieldValue(ui.practiceSql))
     }
     var showSolution by rememberSaveable(exercise.id) { mutableStateOf(false) }

@@ -59,6 +59,8 @@ fun ResultTable(
     onMessage: (String) -> Unit = {},
 ) {
     val clipboard = LocalClipboardManager.current
+    val allResultsCopiedMessage = tr("All results copied", "সব ফলাফল কপি হয়েছে")
+    val cellCopiedMessage = tr("Cell copied", "সেল কপি হয়েছে")
     val hScroll = rememberScrollState()
     val rowNumberWidth = 46.dp
     val widths = remember(result) {
@@ -112,7 +114,7 @@ fun ResultTable(
                         }
                     }
                     clipboard.setText(AnnotatedString(text))
-                    onMessage(tr("All results copied", "সব ফলাফল কপি হয়েছে"))
+                    onMessage(allResultsCopiedMessage)
                 }) {
                     Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(4.dp))
@@ -214,7 +216,7 @@ fun ResultTable(
                                             .width(widths.getOrElse(colIndex) { 120.dp })
                                             .clickable {
                                                 clipboard.setText(AnnotatedString(cell ?: "NULL"))
-                                                onMessage(tr("Cell copied", "সেল কপি হয়েছে"))
+                                                onMessage(cellCopiedMessage)
                                             }
                                             .padding(horizontal = 8.dp, vertical = 8.dp),
                                     ) {
