@@ -43,6 +43,7 @@ data class PracticeExercise(
     val titleBn: String,
     val promptEn: String,
     val promptBn: String,
+    /** Seed script; empty when an exercise intentionally starts with a blank database. */
     val setupSql: String,
     val starterSql: String,
     val validation: Validation,

@@ -68,7 +68,10 @@ class ContentIntegrityTest {
             assertTrue("${exercise.id} titleBn", exercise.titleBn.isNotBlank())
             assertTrue("${exercise.id} promptEn", exercise.promptEn.isNotBlank())
             assertTrue("${exercise.id} promptBn", exercise.promptBn.isNotBlank())
-            assertTrue("${exercise.id} setupSql", exercise.setupSql.isNotBlank())
+            assertTrue(
+                "${exercise.id} setupSql (only ex_create_table starts without seed data)",
+                exercise.setupSql.isNotBlank() || exercise.id == "ex_create_table",
+            )
             assertTrue("${exercise.id} starterSql", exercise.starterSql.isNotBlank())
             assertTrue("${exercise.id} hintsEn", exercise.hintsEn.isNotEmpty())
             assertTrue("${exercise.id} hintsBn", exercise.hintsBn.isNotEmpty())
